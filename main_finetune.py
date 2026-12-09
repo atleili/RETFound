@@ -32,6 +32,8 @@ from engine_finetune import train_one_epoch, evaluate
 faulthandler.enable()
 warnings.simplefilter(action="ignore", category=FutureWarning)
 
+# 添加argparse.Namespace白名单
+torch.serialization.add_safe_globals([argparse.Namespace])
 
 def get_args_parser():
     parser = argparse.ArgumentParser(
@@ -180,7 +182,12 @@ def main(args, criterion):
     if args.finetune and not args.eval:
         print(f"Preparing to load pre-trained weights: {args.finetune}")
 
-        if args.model in ["Dinov3", "Dinov2"]:
+        # 如果 args.finetune 是本地存在的文件，直接使用本地路径
+        if os.path.isfile(args.finetune):
+            checkpoint_path = args.finetune
+            print(f"Loading local checkpoint: {checkpoint_path}")
+
+        elif args.model in ["Dinov3", "Dinov2"]:
             checkpoint_path = args.finetune  # local path
         elif args.model in ["RETFound_dinov2", "RETFound_mae"]:
             print(f"Downloading pre-trained weights from Hugging Face Hub: {args.finetune}")
